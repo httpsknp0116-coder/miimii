@@ -160,7 +160,7 @@
             type="email"
             id="admin-email-input"
             required
-            value="hongjup40@gmail.com"
+            placeholder="กรอกอีเมลแอดมิน"
             autocomplete="username"
             class="w-full rounded-2xl border-2 border-pastelBlueDeep/70 bg-cream focus:bg-white px-4 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep"
           />
@@ -822,8 +822,9 @@
       function switchMode(mode) {
         if (mode === 'admin' && !currentSession) {
           adminLoginModal.classList.remove('hidden');
+          adminEmailInput.value = '';
           adminPasswordInput.value = '';
-          setTimeout(() => adminPasswordInput.focus(), 50);
+          setTimeout(() => adminEmailInput.focus(), 50);
           return;
         }
         if (mode === 'showcase') {
@@ -866,7 +867,11 @@
       navShowcase.addEventListener('click', () => switchMode('showcase'));
       navAdmin.addEventListener('click', () => switchMode('admin'));
       btnGoShowcase.addEventListener('click', () => switchMode('showcase'));
-      btnCloseLogin.addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+      btnCloseLogin.addEventListener('click', () => {
+        adminLoginModal.classList.add('hidden');
+        adminEmailInput.value = '';
+        adminPasswordInput.value = '';
+      });
 
       adminLoginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -891,6 +896,8 @@
           currentSession = data.session;
           updateAuthBadge();
           adminLoginModal.classList.add('hidden');
+          adminEmailInput.value = '';
+          adminPasswordInput.value = '';
           await fetchReviewsFromSupabase();
           switchMode('admin');
           showToast(`เข้าสู่ระบบสำเร็จ (${email})`);
