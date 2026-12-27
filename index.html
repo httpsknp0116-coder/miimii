@@ -474,13 +474,17 @@
   <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
   <script>
+      <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'miimii_reviews_v1';
-     const SUPABASE_URL = 'https://rfkgrmezolxhzskghaim.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJma2dybWV6b2x4aHpza2doYWltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDE4MDksImV4cCI6MjExMzg3NzgwOX0.dOcBavU99PY-biQv-OULcteZjJwuN_feknF1a1Vidgs';
+      const SUPABASE_URL = 'https://rfkgrmezolxhzskghaim.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJma2dybWV6b2x4aHpza2doYWltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDE4MDksImV4cCI6MjExMzg3NzgwOX0.dOcBavU99PY-biQv-OULcteZjJwuN_feknF1a1Vidgs';
+
+      let supabaseClient = null;
       let currentSession = null;
+
 
       function makeDemoPhotoSvg(title, subtitle, bg1, bg2, accent) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="800" height="520" rx="28" fill="url(#g)"/><rect x="170" y="95" width="460" height="330" rx="28" fill="#ffffff" fill-opacity="0.92" stroke="${accent}" stroke-width="4"/><text x="400" y="232" text-anchor="middle" font-family="sans-serif" font-size="40" font-weight="700" fill="#3a3247">🎫 ♡ ✨</text><text x="400" y="352" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#3a3247">${title}</text><text x="400" y="388" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#7c728c">${subtitle}</text></svg>`;
