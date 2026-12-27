@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MiiMii_mii2 • รวมรีวิวร้านมี่มี่รับกดบัตรคอน</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Load Noto Sans Thai & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pastelPink: '#ffd6e7',
+            pastelPinkDeep: '#f49ac2',
+            pastelBlue: '#d8ecff',
+            pastelBlueDeep: '#8cc5fc',
+            pastelLavender: '#e7dcff',
+            pastelLavenderDeep: '#b79eff',
+            cream: '#fffdf9',
+            ink: '#3a3247',
+            mutedInk: '#7c728c',
+          },
+          boxShadow: {
+            cute: '0 10px 28px -8px rgba(183, 158, 255, 0.24), 0 4px 12px -4px rgba(255, 182, 213, 0.26)',
+            cuteHover: '0 16px 36px -8px rgba(140, 197, 252, 0.36), 0 6px 16px -4px rgba(255, 182, 213, 0.34)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #fffdf9;
+      background-image:
+        radial-gradient(#ffd6e7 1.3px, transparent 1.3px),
+        radial-gradient(#d8ecff 1.3px, #fffdf9 1.3px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #3a3247;
+      overflow-x: clip;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .review-masonry {
+      column-count: 1;
+      column-gap: 1.15rem;
+    }
+    @media (min-width: 768px) {
+      .review-masonry {
+        column-count: 2;
+        column-gap: 1.35rem;
+      }
+    }
+    @media (min-width: 1200px) {
+      .review-masonry {
+        column-count: 3;
+        column-gap: 1.5rem;
+      }
+    }
+
+    .review-card-item {
+      break-inside: avoid;
+      margin-bottom: 1.15rem;
+    }
+    @media (min-width: 768px) {
+      .review-card-item {
+        margin-bottom: 1.35rem;
+      }
+    }
+    @media (min-width: 1200px) {
+      .review-card-item {
+        margin-bottom: 1.5rem;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      button,
+      a[role='button'],
+      select,
+      input[type='text'],
+      input[type='email'],
+      input[type='url'],
+      input[type='password'],
+      input[type='search'] {
+        min-height: 44px;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .twitter-tweet {
+      margin: 0 auto !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .logo-no-bg {
+      mix-blend-mode: multiply;
+      background: transparent !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink antialiased selection:bg-pastelPink selection:text-ink">
+
+  <!-- Toast Notification Container -->
+  <div
+    id="toast-container"
+    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- Admin Login Modal (Supabase Email + Password) -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-2 border-pastelPink shadow-cute max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-pastelLavender/70 flex items-center justify-center text-ink">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-ink">เข้าสู่ระบบหลังบ้าน</h3>
+            <p class="text-[11px] text-mutedInk">ยืนยันตัวตนด้วยอีเมลและรหัสผ่านแอดมิน</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-login" class="w-8 h-8 rounded-xl hover:bg-pastelPink/40 text-mutedInk hover:text-ink flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="admin-login-form" class="space-y-3">
+        <div>
+          <label for="auth-supabase-url" class="block text-xs font-bold text-ink mb-1">Supabase Project URL</label>
+          <input
+            type="url"
+            id="auth-supabase-url"
+            required
+            placeholder="https://rfkgrmezolxhzskghaim.supabase.co"
+            class="w-full rounded-2xl border border-pastelLavenderDeep/55 bg-cream focus:bg-white px-3.5 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelLavenderDeep"
+          />
+        </div>
+        <div>
+          <label for="auth-supabase-key" class="block text-xs font-bold text-ink mb-1">Supabase Anon Public Key</label>
+          <input
+            type="password"
+            id="auth-supabase-key"
+            required
+            placeholder="sb_publishable_cxxdi-UbogEqJ-NT4DsO_g_12KbggKi"
+            class="w-full rounded-2xl border border-pastelLavenderDeep/55 bg-cream focus:bg-white px-3.5 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelLavenderDeep"
+          />
+        </div>
+        <div>
+          <label for="admin-email-input" class="block text-xs font-bold text-ink mb-1">อีเมลแอดมิน</label>
+          <input
+            type="email"
+            id="admin-email-input"
+            required
+            value="hongjup40@gmail.com"
+            autocomplete="username"
+            class="w-full rounded-2xl border-2 border-pastelBlueDeep/70 bg-cream focus:bg-white px-4 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep"
+          />
+        </div>
+        <div>
+          <label for="admin-password-input" class="block text-xs font-bold text-ink mb-1">รหัสผ่าน</label>
+          <input
+            type="password"
+            id="admin-password-input"
+            required
+            autocomplete="current-password"
+            placeholder="กรอกรหัสผ่าน
+            class="w-full rounded-2xl border-2 border-pastelBlueDeep/70 bg-cream focus:bg-white px-4 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep"
+          />
+        </div>
+        <button
+          type="submit"
+          id="btn-auth-submit"
+          class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pastelPinkDeep to-pastelLavenderDeep text-ink font-bold text-sm shadow-cute hover:opacity-95 transition cursor-pointer"
+        >
+          เข้าสู่ระบบหลังบ้าน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sticky Pastel Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-pastelPink/75 shadow-sm pt-[env(safe-area-inset-top)]">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <img
+          src="https://i.postimg.cc/8P07VfWZ/line-oa-chat-261226-225929.jpg"
+          alt="โลโก้ร้านมี่มี่รับกดบัตรคอน"
+          class="h-11 sm:h-12 w-auto object-contain shrink-0 logo-no-bg"
+        />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base lg:text-lg font-bold text-ink truncate">
+              MiiMii_mii2 • รวมรีวิวร้านมี่มี่
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pastelPink/65 text-ink border border-pastelPinkDeep/40 shrink-0">
+              มี่มี่รับกดบัตรคอน
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-mutedInk truncate">
+            ✨รีวิวกดบัตรร้านมี่มี่รับกดบัตรคอนเสิร์ต 🫶🏻
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Back to Showcase + Padlock Icon for Admin -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="nav-showcase"
+          class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-pastelPink text-ink shadow-sm whitespace-nowrap"
+        >
+          หน้ารีวิว
+        </button>
+
+        <button
+          type="button"
+          id="nav-admin"
+          title="เข้าหลังบ้าน (Supabase Auth)"
+          aria-label="เข้าหลังบ้าน"
+          class="w-10 h-10 rounded-2xl bg-cream hover:bg-pastelLavender/70 text-ink border border-pastelLavenderDeep/50 flex items-center justify-center transition cursor-pointer shadow-sm"
+        >
+          <svg id="admin-lock-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 lg:py-8 space-y-6 sm:space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: หน้าบ้าน (CUSTOMER SHOWCASE)                                  -->
+    <!-- ===================================================================== -->
+    <section id="section-showcase" aria-label="หน้ารีวิวทั้งหมดสำหรับลูกค้า" class="space-y-5 sm:space-y-6">
+
+      <div class="rounded-3xl bg-gradient-to-r from-pastelPink/55 via-pastelLavender/50 to-pastelBlue/55 border-2 border-white shadow-cute p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 text-xs font-semibold text-ink border border-pastelPinkDeep/35">
+            <span>✿</span>
+            <span>MiiMii_mii2 • มี่มี่รับกดบัตรคอน</span>
+          </div>
+          <h2 class="text-lg sm:text-2xl lg:text-[26px] font-bold text-ink leading-snug">
+            ✨รีวิวกดบัตรร้านมี่มี่รับกดบัตรคอนเสิร์ต 🫶🏻
+          </h2>
+          <p class="text-xs sm:text-sm lg:text-[15px] text-mutedInk leading-relaxed">
+            รวมรีวิวจากลูกค้าจริงและผลงานกดบัตรคอนเสิร์ตทุกเว็บ อัปเดตตลอด อ่านง่าย เห็นรูปครบทุกใบ
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-center shrink-0">
+          <div class="bg-white/90 rounded-2xl border border-pastelLavender px-4 py-2.5 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-pastelPink/65 flex items-center justify-center text-sm font-bold text-ink">
+              ★
+            </div>
+            <div>
+              <p class="text-[11px] font-medium text-mutedInk">รีวิวที่พบตอนนี้</p>
+              <p id="showcase-found-count" class="text-sm sm:text-base font-bold text-ink">0 รีวิว</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="btn-toggle-embed-mode"
+            class="bg-white/95 hover:bg-pastelBlue/65 rounded-2xl border border-pastelBlueDeep/50 px-3.5 py-2.5 shadow-sm text-xs font-bold text-ink transition cursor-pointer"
+          >
+            𝕏 สลับดูโพสฝัง X จริง
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Category Filter Pills -->
+      <div class="bg-white/95 rounded-3xl border border-pastelBlue shadow-cute p-3.5 sm:p-5 space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div id="category-tabs" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+            <button type="button" data-filter="ALL" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-pastelPink text-ink border border-pastelPinkDeep/50 whitespace-nowrap cursor-pointer transition">ทั้งหมด</button>
+            <button type="button" data-filter="PINNED" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelLavender/50 text-ink border border-pastelLavenderDeep/40 whitespace-nowrap cursor-pointer transition">★ ปักหมุดแนะนำ</button>
+            <button type="button" data-filter="รีวิว thaiticketmajor" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelBlue/50 text-ink border border-pastelBlueDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว thaiticketmajor</button>
+            <button type="button" data-filter="รีวิว allticket" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelPink/45 text-ink border border-pastelPinkDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว allticket</button>
+            <button type="button" data-filter="รีวิว คอนต่างประเทศ" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelLavender/50 text-ink border border-pastelLavenderDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว คอนต่างประเทศ</button>
+            <button type="button" data-filter="รีวิว eventpop" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelBlue/50 text-ink border border-pastelBlueDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว eventpop</button>
+            <button type="button" data-filter="รีวิว ticketmelon" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelPink/45 text-ink border border-pastelPinkDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว ticketmelon</button>
+            <button type="button" data-filter="รีวิว ihaveticket" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelLavender/50 text-ink border border-pastelLavenderDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว ihaveticket</button>
+            <button type="button" data-filter="รีวิว เว็บอื่นๆ" class="filter-pill px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-cream hover:bg-pastelBlue/50 text-ink border border-pastelBlueDeep/40 whitespace-nowrap cursor-pointer transition">รีวิว เว็บอื่นๆ</button>
+          </div>
+
+          <div class="relative w-full md:w-72 shrink-0">
+            <input
+              type="search"
+              id="showcase-search"
+              placeholder="ค้นหาชื่อ, @handle, ข้อความรีวิว..."
+              class="w-full rounded-2xl border border-pastelBlueDeep/60 bg-cream focus:bg-white pl-9 pr-4 py-2 text-xs sm:text-sm text-ink placeholder-mutedInk focus:outline-none focus:ring-2 focus:ring-pastelLavenderDeep transition"
+            />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-mutedInk text-xs pointer-events-none">⌕</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="showcase-empty" class="hidden bg-white rounded-3xl border-2 border-dashed border-pastelPinkDeep/60 p-10 text-center space-y-2.5">
+        <p class="text-base font-bold text-ink">ไม่พบรีวิวที่ตรงกับคำค้นหาหรือหมวดหมู่นี้</p>
+        <p class="text-xs sm:text-sm text-mutedInk">ลองล้างคำค้นหาหรือกดปุ่มด้านล่างเพื่อดูรีวิวทั้งหมด</p>
+        <button type="button" id="btn-clear-filters" class="mt-1 px-4 py-2 rounded-2xl bg-pastelPink text-ink font-semibold text-xs sm:text-sm hover:opacity-90 transition cursor-pointer">แสดงรีวิวทั้งหมด</button>
+      </div>
+
+      <div id="showcase-grid" class="review-masonry"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: หลังบ้าน (ADMIN PANEL — SUPABASE AUTH + SQL)                -->
+    <!-- ===================================================================== -->
+    <section id="section-admin" aria-label="ระบบจัดการรีวิวสำหรับแอดมิน" class="hidden space-y-6 sm:space-y-8">
+
+      <div class="rounded-3xl bg-white/95 border-2 border-pastelLavender shadow-cute p-4 sm:p-6 lg:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pastelBlue text-ink">
+              🔓 Admin Panel • มี่มี่รับกดบัตรคอน
+            </span>
+            <span id="auth-user-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+              ยังไม่ได้ล็อกอิน
+            </span>
+          </div>
+          <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-ink">จัดการรีวิว & ฐานข้อมูล SQL (Supabase Auth)</h2>
+          <p class="text-xs sm:text-sm text-mutedInk leading-relaxed">
+            วางลิงก์โพส X/Twitter เพื่อดึงข้อความ + รูปภาพอัตโนมัติ และบันทึกเข้าตาราง `reviews` ด้วยสิทธิ์บัญชีที่ล็อกอิน
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex items-center gap-2.5 w-full md:w-auto shrink-0">
+          <button
+            type="button"
+            id="btn-logout-auth"
+            class="px-3.5 sm:px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm border border-rose-200 transition cursor-pointer text-center whitespace-nowrap"
+          >
+            ออกจากระบบ
+          </button>
+          <button
+            type="button"
+            id="btn-reset-demo"
+            class="px-3.5 sm:px-4 py-2.5 rounded-2xl bg-pastelLavender/75 hover:bg-pastelLavender text-ink font-bold text-xs sm:text-sm border border-pastelLavenderDeep/50 transition cursor-pointer text-center whitespace-nowrap"
+          >
+            ↻ รีเซ็ตเดโม่
+          </button>
+          <button
+            type="button"
+            id="btn-go-showcase"
+            class="col-span-2 sm:col-span-1 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-pastelPink hover:bg-pastelPinkDeep/55 text-ink font-bold text-xs sm:text-sm border border-pastelPinkDeep/50 transition cursor-pointer text-center whitespace-nowrap"
+          >
+            ดูหน้าบ้าน →
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin URL-First Form + Live Preview Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-pastelPink shadow-cute p-4 sm:p-6 lg:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pastelPink/60 pb-3">
+            <h3 id="form-heading" class="text-base sm:text-lg font-bold text-ink">วางลิงก์โพส X (ดึงข้อมูลอัตโนมัติ)</h3>
+            <button type="button" id="btn-refetch-now" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pastelBlue hover:bg-pastelBlueDeep/50 text-ink transition cursor-pointer">↻ ดึงข้อมูลใหม่</button>
+          </div>
+
+          <form id="admin-form" class="space-y-4">
+            <input type="hidden" id="field-edit-id" value="" />
+
+            <div>
+              <label for="field-url" class="block text-xs sm:text-sm font-bold text-ink mb-1.5">
+                1. วางลิงก์โพสรีวิวจาก X / Twitter <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="url"
+                id="field-url"
+                required
+                placeholder="วางลิงก์เช่น https://x.com/MiiMii_mii2/status/1861234567890123456"
+                class="w-full rounded-2xl border-2 border-pastelBlueDeep/75 bg-cream focus:bg-white px-4 py-3 text-sm text-ink placeholder-mutedInk focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep transition"
+              />
+              <p id="url-parse-feedback" class="mt-1.5 text-xs text-mutedInk">วางลิงก์แล้วระบบจะดึงชื่อ รูปโปรไฟล์ ข้อความ และรูปภาพในโพสให้ทันที</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+              <div>
+                <label for="field-category" class="block text-xs sm:text-sm font-bold text-ink mb-1.5">2. เลือกหมวดหมู่รีวิว</label>
+                <select id="field-category" class="w-full rounded-2xl border border-pastelLavenderDeep/55 bg-cream focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep transition">
+                  <option value="รีวิว thaiticketmajor">รีวิว thaiticketmajor</option>
+                  <option value="รีวิว allticket">รีวิว allticket</option>
+                  <option value="รีวิว คอนต่างประเทศ">รีวิว คอนต่างประเทศ</option>
+                  <option value="รีวิว eventpop">รีวิว eventpop</option>
+                  <option value="รีวิว ticketmelon">รีวิว ticketmelon</option>
+                  <option value="รีวิว ihaveticket">รีวิว ihaveticket</option>
+                  <option value="รีวิว เว็บอื่นๆ">รีวิว เว็บอื่นๆ</option>
+                </select>
+              </div>
+
+              <label class="inline-flex items-center justify-center gap-2 cursor-pointer select-none bg-cream hover:bg-pastelLavender/35 px-3.5 py-2.5 rounded-2xl border border-pastelLavender transition">
+                <input type="checkbox" id="field-pinned" class="w-4 h-4 accent-pink-400 rounded cursor-pointer" />
+                <span class="text-xs sm:text-sm font-bold text-ink">★ ปักหมุดแนะนำ</span>
+              </label>
+            </div>
+
+            <details class="rounded-2xl bg-cream/90 border border-pastelLavender/70 p-3.5">
+              <summary class="text-xs font-bold text-mutedInk hover:text-ink cursor-pointer select-none">⚙ ปรับแต่งข้อความหรือรูปภาพเพิ่มเติม</summary>
+              <div class="mt-3.5 space-y-3 pt-3 border-t border-pastelLavender/50">
+                <div>
+                  <label for="field-display-name" class="block text-xs font-bold text-ink mb-1">ชื่อบัญชีที่แสดง</label>
+                  <input type="text" id="field-display-name" class="w-full rounded-xl border border-pastelLavenderDeep/45 bg-white px-3 py-2 text-xs sm:text-sm text-ink" />
+                </div>
+                <div>
+                  <label for="field-quote" class="block text-xs font-bold text-ink mb-1">ข้อความรีวิวในโพส</label>
+                  <textarea id="field-quote" rows="3" class="w-full rounded-xl border border-pastelPinkDeep/45 bg-white px-3 py-2 text-xs sm:text-sm text-ink resize-none"></textarea>
+                </div>
+                <div>
+                  <label for="field-image-url" class="block text-xs font-bold text-ink mb-1">ลิงก์รูปภาพประกอบในโพส</label>
+                  <input type="url" id="field-image-url" class="w-full rounded-xl border border-pastelBlueDeep/45 bg-white px-3 py-2 text-xs sm:text-sm text-ink" />
+                </div>
+              </div>
+            </details>
+
+            <div class="pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="submit" id="btn-submit-form" class="sm:col-span-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-pastelPinkDeep to-pastelLavenderDeep hover:opacity-95 text-ink font-bold text-xs sm:text-sm shadow-cute transition cursor-pointer">
+                ♡ บันทึกรีวิวขึ้นหน้าเว็บเลย
+              </button>
+              <button type="button" id="btn-clear-form" class="px-4 py-3 rounded-2xl bg-cream hover:bg-pastelPink/40 text-mutedInk hover:text-ink font-semibold text-xs sm:text-sm border border-pastelPink/75 transition cursor-pointer">
+                ล้างช่องวางลิงก์
+              </button>
+              <button type="button" id="btn-cancel-edit" class="hidden sm:col-span-3 px-4 py-2.5 rounded-2xl bg-pastelBlue/70 hover:bg-pastelBlue text-ink font-semibold text-xs sm:text-sm transition cursor-pointer">
+                ยกเลิกการแก้ไข
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 lg:sticky lg:top-24 bg-white rounded-3xl border border-pastelBlue shadow-cute p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-pastelBlue/75 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-ink">พรีวิวโพสที่จะขึ้นหน้าเว็บฝั่งลูกค้า</h3>
+              <p class="text-xs text-mutedInk">แสดงข้อความและรูปภาพจริงที่ดึงมาจาก X ทันทีที่วางลิงก์</p>
+            </div>
+            <span id="live-fetch-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-pastelPink/75 text-ink">พร้อมใช้งาน</span>
+          </div>
+          <div id="admin-live-preview"></div>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-3xl border border-pastelLavender shadow-cute p-4 sm:p-6 lg:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pastelLavender/70 pb-3.5">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-ink">รายการโพสรีวิวทั้งหมดในคลัง (ปักหมุด / แก้ไข / ลบ)</h3>
+            <p class="text-xs text-mutedInk">ทุกการ์ดจะซิงก์กับตาราง `reviews` เมื่อล็อกอิน Supabase Auth</p>
+          </div>
+          <span id="admin-total-count" class="px-3.5 py-1 rounded-full text-xs font-bold bg-pastelBlue text-ink">0 โพส</span>
+        </div>
+        <div id="admin-cards-grid" class="review-masonry"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white/90 border-t-2 border-pastelBlue/70 mt-10 sm:mt-12 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedInk text-center sm:text-left">
+      <span>MiiMii_mii2 • ร้านมี่มี่รับกดบัตรคอน</span>
+      <span>ติดต่อ: <a href="mailto:hongjup40@gmail.com" class="font-semibold text-ink hover:underline">hongjup40@gmail.com</a></span>
+    </div>
+  </footer>
+
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'miimii_reviews_v1';
+      const SQL_CONFIG_KEY = 'miimii_sql_config_v1';
+
+      let supabaseClient = null;
+      let currentSession = null;
+
+      function makeDemoPhotoSvg(title, subtitle, bg1, bg2, accent) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="800" height="520" rx="28" fill="url(#g)"/><rect x="170" y="95" width="460" height="330" rx="28" fill="#ffffff" fill-opacity="0.92" stroke="${accent}" stroke-width="4"/><text x="400" y="232" text-anchor="middle" font-family="sans-serif" font-size="40" font-weight="700" fill="#3a3247">🎫 ♡ ✨</text><text x="400" y="352" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#3a3247">${title}</text><text x="400" y="388" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#7c728c">${subtitle}</text></svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      const DEMO_REVIEWS = [
+        {
+          id: 'demo-post-1',
+          url: 'https://x.com/MiiMii_mii2/status/1861100200300400101',
+          username: 'customer_ttm',
+          displayName: 'นานะ รอกดบัตร ♡',
+          avatarUrl: '',
+          tweetId: '1861100200300400101',
+          category: 'รีวิว thaiticketmajor',
+          quote: 'ร้านมี่มี่กดบัตร thaiticketmajor ได้โซนหน้าสุดเลยค่ะ 🫶🏻 #รีวิวร้านมี่มี่',
+          images: [makeDemoPhotoSvg('ThaiTicketMajor Success', 'ได้บัตรตรงโซนที่ต้องการ', '#ffd6e7', '#d8ecff', '#f49ac2')],
+          postDate: '24 ธ.ค. 2026 • 14:25',
+          avatarTheme: 'pink',
+          likes: 128,
+          reposts: 19,
+          pinned: true,
+        },
+        {
+          id: 'demo-post-2',
+          url: 'https://x.com/MiiMii_mii2/status/1861100200300400102',
+          username: 'pao_allticket',
+          displayName: 'เปาเปา ไปคอนเสิร์ต ✦',
+          avatarUrl: '',
+          tweetId: '1861100200300400102',
+          category: 'รีวิว allticket',
+          quote: 'กด allticket รอบนี้ฝากร้านมี่มี่ไว้ใจได้เลยค่ะ ✨ #MiiMii_mii2',
+          images: [makeDemoPhotoSvg('AllTicket Confirmed', 'กดบัตรสำเร็จ ตรงปกทุกใบ', '#e7dcff', '#ffd6e7', '#b79eff')],
+          postDate: '25 ธ.ค. 2026 • 19:10',
+          avatarTheme: 'lavender',
+          likes: 214,
+          reposts: 34,
+          pinned: true,
+        },
+      ];
+
+      let reviews = loadReviewsFromStorage();
+      let useOfficialEmbed = false;
+      let activeCategory = 'ALL';
+      let searchQuery = '';
+      let fetchedDraftMeta = null;
+      let fetchDebounceTimer = null;
+
+      // DOM
+      const navShowcase = document.getElementById('nav-showcase');
+      const navAdmin = document.getElementById('nav-admin');
+      const sectionShowcase = document.getElementById('section-showcase');
+      const sectionAdmin = document.getElementById('section-admin');
+      const adminLoginModal = document.getElementById('admin-login-modal');
+      const adminLoginForm = document.getElementById('admin-login-form');
+      const authSupabaseUrl = document.getElementById('auth-supabase-url');
+      const authSupabaseKey = document.getElementById('auth-supabase-key');
+      const adminEmailInput = document.getElementById('admin-email-input');
+      const adminPasswordInput = document.getElementById('admin-password-input');
+      const btnCloseLogin = document.getElementById('btn-close-login');
+      const btnAuthSubmit = document.getElementById('btn-auth-submit');
+      const btnLogoutAuth = document.getElementById('btn-logout-auth');
+      const authUserBadge = document.getElementById('auth-user-badge');
+
+      const btnGoShowcase = document.getElementById('btn-go-showcase');
+      const btnResetDemo = document.getElementById('btn-reset-demo');
+      const btnToggleEmbedMode = document.getElementById('btn-toggle-embed-mode');
+
+      const showcaseFoundCount = document.getElementById('showcase-found-count');
+      const showcaseSearch = document.getElementById('showcase-search');
+      const showcaseEmpty = document.getElementById('showcase-empty');
+      const showcaseGrid = document.getElementById('showcase-grid');
+      const btnClearFilters = document.getElementById('btn-clear-filters');
+      const categoryTabs = document.getElementById('category-tabs');
+
+      const adminForm = document.getElementById('admin-form');
+      const formHeading = document.getElementById('form-heading');
+      const fieldEditId = document.getElementById('field-edit-id');
+      const fieldUrl = document.getElementById('field-url');
+      const urlParseFeedback = document.getElementById('url-parse-feedback');
+      const fieldDisplayName = document.getElementById('field-display-name');
+      const fieldCategory = document.getElementById('field-category');
+      const fieldQuote = document.getElementById('field-quote');
+      const fieldImageUrl = document.getElementById('field-image-url');
+      const fieldPinned = document.getElementById('field-pinned');
+
+      const btnRefetchNow = document.getElementById('btn-refetch-now');
+      const btnSubmitForm = document.getElementById('btn-submit-form');
+      const btnCancelEdit = document.getElementById('btn-cancel-edit');
+      const btnClearForm = document.getElementById('btn-clear-form');
+
+      const liveFetchBadge = document.getElementById('live-fetch-badge');
+      const adminLivePreview = document.getElementById('admin-live-preview');
+      const adminTotalCount = document.getElementById('admin-total-count');
+      const adminCardsGrid = document.getElementById('admin-cards-grid');
+
+      function loadReviewsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_REVIEWS));
+            return DEMO_REVIEWS.map((item) => ({ ...item }));
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEMO_REVIEWS.map((item) => ({ ...item }));
+        } catch (_) {
+          return DEMO_REVIEWS.map((item) => ({ ...item }));
+        }
+      }
+
+      function saveReviewsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+        } catch (_) {}
+      }
+
+      function updateAuthBadge() {
+        if (currentSession && currentSession.user) {
+          authUserBadge.textContent = `ล็อกอินแล้ว: ${currentSession.user.email}`;
+          authUserBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        } else {
+          authUserBadge.textContent = 'ยังไม่ได้ล็อกอิน';
+          authUserBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+        }
+      }
+
+      async function fetchReviewsFromSupabase() {
+        if (!supabaseClient) return;
+        const { data, error } = await supabaseClient
+          .from('reviews')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          reviews = data.map((row) => ({
+            id: row.id,
+            url: row.url,
+            username: row.username,
+            displayName: row.display_name || `@${row.username}`,
+            avatarUrl: row.avatar_url || '',
+            tweetId: row.tweet_id || '',
+            category: row.category || 'รีวิว เว็บอื่นๆ',
+            quote: row.quote || '',
+            images: Array.isArray(row.images) ? row.images : [],
+            postDate: row.post_date || 'โพสจาก X',
+            avatarTheme: row.avatar_theme || 'pink',
+            likes: row.likes ?? 0,
+            reposts: row.reposts ?? 0,
+            pinned: Boolean(row.pinned),
+          }));
+          saveReviewsToStorage();
+          renderShowcase();
+          renderAdminCardsGrid();
+        }
+      }
+
+      async function initSupabaseSession() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(SQL_CONFIG_KEY) || 'null');
+          if (!saved || !saved.url || !saved.key || !window.supabase) return;
+
+          authSupabaseUrl.value = saved.url;
+          authSupabaseKey.value = saved.key;
+          supabaseClient = window.supabase.createClient(saved.url, saved.key);
+
+          const { data } = await supabaseClient.auth.getSession();
+          currentSession = data?.session || null;
+          updateAuthBadge();
+
+          supabaseClient.auth.onAuthStateChange((_event, session) => {
+            currentSession = session || null;
+            updateAuthBadge();
+          });
+
+          await fetchReviewsFromSupabase();
+        } catch (_) {}
+      }
+
+      function parseTwitterUrl(inputUrl) {
+        const trimmed = (inputUrl || '').trim();
+        if (!trimmed) return { valid: false, message: 'วางลิงก์แล้วระบบจะดึงชื่อ รูปโปรไฟล์ ข้อความ และรูปภาพในโพสให้ทันที' };
+        let normalized = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        try {
+          const urlObj = new URL(normalized);
+          const allowedHosts = ['x.com', 'www.x.com', 'mobile.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com', 'fxtwitter.com', 'www.fxtwitter.com', 'vxtwitter.com', 'www.vxtwitter.com', 'fixupx.com', 'www.fixupx.com'];
+          if (!allowedHosts.includes(urlObj.hostname.toLowerCase())) {
+            return { valid: false, message: 'ลิงก์ต้องมาจาก x.com, twitter.com, fxtwitter.com หรือ vxtwitter.com' };
+          }
+          const match = urlObj.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d+)/i);
+          if (!match) return { valid: false, message: 'รูปแบบลิงก์ต้องมี /username/status/เลขโพส' };
+          return { valid: true, username: match[1], tweetId: match[2], canonicalUrl: `https://x.com/${match[1]}/status/${match[2]}` };
+        } catch (_) {
+          return { valid: false, message: 'รูปแบบ URL ไม่ถูกต้อง' };
+        }
+      }
+
+      async function fetchTweetMetadata(username, tweetId) {
+        try {
+          const fxRes = await fetch(`https://api.fxtwitter.com/${encodeURIComponent(username)}/status/${encodeURIComponent(tweetId)}`);
+          if (fxRes.ok) {
+            const data = await fxRes.json();
+            if (data && data.tweet) {
+              const t = data.tweet;
+              const photos = Array.isArray(t.media?.photos)
+                ? t.media.photos.map((p) => p.url).filter(Boolean)
+                : Array.isArray(t.media?.all)
+                  ? t.media.all.map((m) => m.thumbnail_url || m.url).filter(Boolean)
+                  : [];
+              return {
+                found: true,
+                displayName: t.author?.name || `@${username}`,
+                username: t.author?.screen_name || username,
+                avatarUrl: t.author?.avatar_url || '',
+                quote: (t.text || '').trim(),
+                images: photos,
+                likes: typeof t.likes === 'number' ? t.likes : 88,
+                reposts: typeof t.retweets === 'number' ? t.retweets : 14,
+                postDate: t.created_at ? new Date(t.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : 'โพสจาก X',
+              };
+            }
+          }
+        } catch (_) {}
+        return { found: false, displayName: `@${username}`, username, avatarUrl: '', quote: '', images: [], likes: 64, reposts: 9, postDate: 'โพสจาก X' };
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function getAvatarClasses(theme) {
+        switch (theme) {
+          case 'blue': return 'from-pastelBlue via-white to-pastelBlueDeep/60';
+          case 'lavender': return 'from-pastelLavender via-white to-pastelLavenderDeep/60';
+          case 'peach': return 'from-[#ffe2d1] via-white to-pastelPink';
+          default: return 'from-pastelPink via-white to-pastelPinkDeep/60';
+        }
+      }
+
+      function formatTweetTextWithHashtags(rawText) {
+        return escapeHtml(rawText).replace(/(#[^\s#<]+)/g, '<span class="font-semibold text-[#6b7fd7]">$1</span>');
+      }
+
+      function renderPostImagesHTML(images) {
+        const list = Array.isArray(images) ? images.filter(Boolean) : [];
+        if (list.length === 0) return '';
+        if (list.length === 1) {
+          return `<div class="overflow-hidden rounded-2xl border border-pastelBlueDeep/45 bg-cream"><img src="${escapeHtml(list[0])}" alt="รูปภาพรีวิวจากโพส X" loading="lazy" class="w-full max-h-80 object-cover block" onerror="this.parentElement.style.display='none'" /></div>`;
+        }
+        return `<div class="grid grid-cols-2 gap-1.5 overflow-hidden rounded-2xl border border-pastelBlueDeep/45 bg-cream">${list.slice(0, 4).map((imgUrl) => `<img src="${escapeHtml(imgUrl)}" alt="รูปภาพรีวิวจากโพส X" loading="lazy" class="w-full h-40 object-cover block" onerror="this.style.display='none'" />`).join('')}</div>`;
+      }
+
+      function buildReviewCardHTML(item, options = {}) {
+        const { showAdminControls = false, isLiveDraft = false, embedMode = false } = options;
+        const safeName = escapeHtml(item.displayName || `@${item.username}`);
+        const safeHandle = escapeHtml(item.username || 'customer');
+        const safeCategory = escapeHtml(item.category || 'รีวิว เว็บอื่นๆ');
+        const safeQuote = item.quote ? formatTweetTextWithHashtags(item.quote) : `<span class="text-mutedInk">รีวิวจากโพสของ @${safeHandle} บน X</span>`;
+        const safeDate = escapeHtml(item.postDate || 'โพสจาก X');
+        const safeUrl = escapeHtml(item.url || '#');
+        const safeTwitterUrl = escapeHtml(`https://twitter.com/${item.username}/status/${item.tweetId}`);
+        const initialChar = escapeHtml((item.displayName || item.username || 'M').trim().charAt(0).toUpperCase());
+        const avatarGrad = getAvatarClasses(item.avatarTheme);
+        const imagesHtml = renderPostImagesHTML(item.images);
+
+        const avatarHtml = item.avatarUrl
+          ? `<img src="${escapeHtml(item.avatarUrl)}" alt="${safeName}" class="w-11 h-11 rounded-2xl object-cover border-2 border-white shadow-sm shrink-0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div style="display:none" class="w-11 h-11 rounded-2xl bg-gradient-to-br ${avatarGrad} border-2 border-white shadow-sm items-center justify-center shrink-0"><span class="text-sm font-bold text-ink">${initialChar}</span></div>`
+          : `<div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${avatarGrad} border-2 border-white shadow-sm flex items-center justify-center shrink-0"><span class="text-sm font-bold text-ink">${initialChar}</span></div>`;
+
+        return `
+          <article class="bg-white rounded-3xl border-2 ${item.pinned ? 'border-pastelLavenderDeep/80' : 'border-pastelPink/80'} shadow-cute hover:shadow-cuteHover transition-all duration-200 p-4 sm:p-5 flex flex-col gap-3.5">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="text-sm font-bold text-ink truncate">${safeName}</h4>
+                    <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-pastelBlue text-[10px] font-bold text-ink shrink-0">✓</span>
+                  </div>
+                  <p class="text-xs text-mutedInk truncate">@${safeHandle}</p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-xl bg-cream border border-pastelLavender flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelPink/65 text-ink border border-pastelPinkDeep/35">${safeCategory}</span>
+              ${item.pinned ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelLavender text-ink border border-pastelLavenderDeep/45">★ ปักหมุดแนะนำ</span>` : ''}
+              ${isLiveDraft ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelBlue text-ink">พรีวิวที่จะแสดงหน้าบ้าน</span>` : ''}
+            </div>
+            ${
+              embedMode
+                ? `<div class="rounded-2xl overflow-hidden bg-cream/60 p-1"><blockquote class="twitter-tweet" data-lang="th" data-dnt="true"><p lang="th" dir="ltr">${safeQuote}</p>&mdash; ${safeName} (@${safeHandle}) <a href="${safeTwitterUrl}">${safeDate}</a></blockquote></div>`
+                : `<div class="text-xs sm:text-[14px] text-ink leading-relaxed whitespace-pre-line break-words">${safeQuote}</div>${imagesHtml}`
+            }
+            <div class="text-[11px] text-mutedInk pt-0.5 border-b border-pastelPink/45 pb-2.5">${safeDate} • X (Twitter)</div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-3.5 text-xs font-semibold text-mutedInk">
+                <span class="inline-flex items-center gap-1 text-rose-500"><span>♥</span><span>${item.likes ?? 0}</span></span>
+                <span class="inline-flex items-center gap-1 text-sky-600"><span>↻</span><span>${item.reposts ?? 0}</span></span>
+              </div>
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-pastelBlue/65 hover:bg-pastelBlue text-ink font-bold text-xs transition"><span>เปิดดูโพสต้นฉบับ</span><span>↗</span></a>
+            </div>
+            ${
+              showAdminControls
+                ? `<div class="pt-2.5 mt-0.5 border-t border-pastelLavender/70 grid grid-cols-3 gap-2">
+                    <button type="button" data-admin-action="pin" data-id="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl text-xs font-bold ${item.pinned ? 'bg-pastelLavender text-ink' : 'bg-cream hover:bg-pastelLavender/50 text-ink border border-pastelLavenderDeep/40'} transition cursor-pointer text-center">${item.pinned ? 'เลิกปักหมุด' : '★ ปักหมุด'}</button>
+                    <button type="button" data-admin-action="edit" data-id="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-pastelBlue/75 hover:bg-pastelBlue text-ink transition cursor-pointer text-center">แก้ไข</button>
+                    <button type="button" data-admin-action="delete" data-id="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-pastelPink/70 hover:bg-pastelPink text-ink transition cursor-pointer text-center">ลบโพส</button>
+                  </div>`
+                : ''
+            }
+          </article>
+        `;
+      }
+
+      function renderShowcase() {
+        const keyword = searchQuery.trim().toLowerCase();
+        const filtered = reviews
+          .filter((item) => {
+            if (activeCategory === 'PINNED' && !item.pinned) return false;
+            if (activeCategory !== 'ALL' && activeCategory !== 'PINNED' && item.category !== activeCategory) return false;
+            if (!keyword) return true;
+            return [item.displayName, item.username, item.quote, item.category].filter(Boolean).join(' ').toLowerCase().includes(keyword);
+          })
+          .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+        showcaseFoundCount.textContent = `${filtered.length} รีวิว`;
+        if (filtered.length === 0) {
+          showcaseGrid.innerHTML = '';
+          showcaseEmpty.classList.remove('hidden');
+          return;
+        }
+        showcaseEmpty.classList.add('hidden');
+        showcaseGrid.innerHTML = filtered.map((item) => `<div class="review-card-item">${buildReviewCardHTML(item, { showAdminControls: false, embedMode: useOfficialEmbed })}</div>`).join('');
+        if (useOfficialEmbed && window.twttr && window.twttr.widgets) window.twttr.widgets.load(showcaseGrid);
+      }
+
+      function buildCurrentDraftObject(parsed) {
+        const manualName = fieldDisplayName.value.trim();
+        const manualQuote = fieldQuote.value.trim();
+        const manualImage = fieldImageUrl.value.trim();
+        return {
+          id: 'draft-preview',
+          url: parsed.canonicalUrl,
+          username: parsed.username,
+          tweetId: parsed.tweetId,
+          displayName: manualName || fetchedDraftMeta?.displayName || `@${parsed.username}`,
+          avatarUrl: fetchedDraftMeta?.avatarUrl || '',
+          category: fieldCategory.value,
+          quote: manualQuote || fetchedDraftMeta?.quote || '',
+          images: manualImage ? [manualImage] : Array.isArray(fetchedDraftMeta?.images) ? fetchedDraftMeta.images : [],
+          postDate: fetchedDraftMeta?.postDate || 'โพสจาก X',
+          avatarTheme: 'pink',
+          likes: fetchedDraftMeta?.likes ?? 88,
+          reposts: fetchedDraftMeta?.reposts ?? 14,
+          pinned: fieldPinned.checked,
+        };
+      }
+
+      function renderAdminLivePreviewOnly() {
+        const rawUrl = fieldUrl.value.trim();
+        const parsed = parseTwitterUrl(rawUrl);
+        if (!rawUrl || !parsed.valid) {
+          adminLivePreview.innerHTML = `<div class="rounded-2xl border-2 border-dashed border-pastelBlue bg-cream/85 p-8 text-center space-y-2"><p class="text-sm font-bold text-ink">วางลิงก์โพส X ทางซ้ายเพื่อดูพรีวิว</p><p class="text-xs text-mutedInk">ระบบจะดึงชื่อบัญชี รูปโปรไฟล์ ข้อความรีวิว และรูปภาพในโพสมาแสดงให้ทันที</p></div>`;
+          return;
+        }
+        adminLivePreview.innerHTML = buildReviewCardHTML(buildCurrentDraftObject(parsed), { isLiveDraft: true });
+      }
+
+      async function handleUrlChangeAndAutoFetch(forceRefetch = false) {
+        const rawUrl = fieldUrl.value.trim();
+        const parsed = parseTwitterUrl(rawUrl);
+        if (!rawUrl) {
+          fetchedDraftMeta = null;
+          liveFetchBadge.textContent = 'รอวางลิงก์';
+          urlParseFeedback.className = 'mt-1.5 text-xs text-mutedInk';
+          urlParseFeedback.textContent = 'วางลิงก์แล้วระบบจะดึงชื่อ รูปโปรไฟล์ ข้อความ และรูปภาพในโพสให้ทันที';
+          renderAdminLivePreviewOnly();
+          return;
+        }
+        if (!parsed.valid) {
+          fetchedDraftMeta = null;
+          liveFetchBadge.textContent = 'ลิงก์ไม่ถูกต้อง';
+          urlParseFeedback.className = 'mt-1.5 text-xs font-semibold text-rose-600';
+          urlParseFeedback.textContent = parsed.message;
+          renderAdminLivePreviewOnly();
+          return;
+        }
+        if (!forceRefetch && fetchedDraftMeta && fetchedDraftMeta.tweetId === parsed.tweetId && fetchedDraftMeta.username === parsed.username) {
+          renderAdminLivePreviewOnly();
+          return;
+        }
+        liveFetchBadge.textContent = 'กำลังดึงโพส...';
+        const meta = await fetchTweetMetadata(parsed.username, parsed.tweetId);
+        if (parseTwitterUrl(fieldUrl.value.trim()).tweetId !== parsed.tweetId) return;
+        fetchedDraftMeta = { tweetId: parsed.tweetId, ...meta };
+        if (meta.found && !fieldEditId.value) {
+          fieldDisplayName.value = meta.displayName || '';
+          fieldQuote.value = meta.quote || '';
+          fieldImageUrl.value = meta.images[0] || '';
+        }
+        liveFetchBadge.textContent = meta.images.length > 0 ? `ดึงข้อความ + ${meta.images.length} รูปแล้ว` : 'พร้อมบันทึก';
+        urlParseFeedback.className = 'mt-1.5 text-xs font-semibold text-emerald-700';
+        urlParseFeedback.textContent = `✓ ดึงข้อมูลโพสของ @${parsed.username} สำเร็จ`;
+        renderAdminLivePreviewOnly();
+      }
+
+      function renderAdminCardsGrid() {
+        const sorted = [...reviews].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+        adminTotalCount.textContent = `${sorted.length} โพส`;
+        adminCardsGrid.innerHTML = sorted.map((item) => `<div class="review-card-item">${buildReviewCardHTML(item, { showAdminControls: true })}</div>`).join('');
+      }
+
+      function switchMode(mode) {
+        if (mode === 'admin' && !currentSession) {
+          adminLoginModal.classList.remove('hidden');
+          adminPasswordInput.value = '';
+          setTimeout(() => adminPasswordInput.focus(), 50);
+          return;
+        }
+        if (mode === 'showcase') {
+          sectionShowcase.classList.remove('hidden');
+          sectionAdmin.classList.add('hidden');
+          navShowcase.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-pastelPink text-ink shadow-sm whitespace-nowrap';
+          renderShowcase();
+        } else {
+          sectionShowcase.classList.add('hidden');
+          sectionAdmin.classList.remove('hidden');
+          navShowcase.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-cream hover:bg-pastelPink/40 text-mutedInk hover:text-ink whitespace-nowrap';
+          updateAuthBadge();
+          renderAdminLivePreviewOnly();
+          renderAdminCardsGrid();
+        }
+      }
+
+      function clearAdminForm() {
+        fieldEditId.value = '';
+        fetchedDraftMeta = null;
+        formHeading.textContent = 'วางลิงก์โพส X (ดึงข้อมูลอัตโนมัติ)';
+        btnSubmitForm.textContent = '♡ บันทึกรีวิวขึ้นหน้าเว็บเลย';
+        btnCancelEdit.classList.add('hidden');
+        adminForm.reset();
+        liveFetchBadge.textContent = 'รอวางลิงก์';
+        renderAdminLivePreviewOnly();
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const isError = type === 'error';
+        toast.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-cute border-2 transition-all duration-300 ${isError ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-white border-pastelPinkDeep text-ink'}`;
+        toast.textContent = (isError ? '✕ ' : '♡ ') + message;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(8px)'; setTimeout(() => toast.remove(), 260); }, 2800);
+      }
+
+      // Events
+      navShowcase.addEventListener('click', () => switchMode('showcase'));
+      navAdmin.addEventListener('click', () => switchMode('admin'));
+      btnGoShowcase.addEventListener('click', () => switchMode('showcase'));
+      btnCloseLogin.addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+
+      adminLoginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = authSupabaseUrl.value.trim();
+        const key = authSupabaseKey.value.trim();
+        const email = adminEmailInput.value.trim();
+        const password = adminPasswordInput.value;
+
+        if (!window.supabase) {
+          showToast('ไม่พบ Supabase SDK', 'error');
+          return;
+        }
+
+        btnAuthSubmit.disabled = true;
+        btnAuthSubmit.textContent = 'กำลังเข้าสู่ระบบ...';
+
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          currentSession = data.session;
+          localStorage.setItem(SQL_CONFIG_KEY, JSON.stringify({ url, key }));
+          updateAuthBadge();
+          adminLoginModal.classList.add('hidden');
+          await fetchReviewsFromSupabase();
+          switchMode('admin');
+          showToast(`เข้าสู่ระบบสำเร็จ (${email})`);
+        } catch (err) {
+          showToast('ล็อกอินไม่สำเร็จ: ' + (err.message || 'ตรวจสอบอีเมลหรือรหัสผ่าน'), 'error');
+        } finally {
+          btnAuthSubmit.disabled = false;
+          btnAuthSubmit.textContent = 'เข้าสู่ระบบหลังบ้าน';
+        }
+      });
+
+      btnLogoutAuth.addEventListener('click', async () => {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        currentSession = null;
+        updateAuthBadge();
+        switchMode('showcase');
+        showToast('ออกจากระบบหลังบ้านแล้ว');
+      });
+
+      btnToggleEmbedMode.addEventListener('click', () => {
+        useOfficialEmbed = !useOfficialEmbed;
+        btnToggleEmbedMode.textContent = useOfficialEmbed ? '✿ กลับไปดูการ์ดข้อความ+รูปภาพ' : '𝕏 สลับดูโพสฝัง X จริง';
+        renderShowcase();
+      });
+
+      showcaseSearch.addEventListener('input', (e) => { searchQuery = e.target.value || ''; renderShowcase(); });
+      categoryTabs.addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        activeCategory = pill.getAttribute('data-filter') || 'ALL';
+        categoryTabs.querySelectorAll('.filter-pill').forEach((btn) => {
+          const active = btn === pill;
+          btn.classList.toggle('bg-pastelPink', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('bg-cream', !active);
+          btn.classList.toggle('font-semibold', !active);
+        });
+        renderShowcase();
+      });
+
+      btnClearFilters.addEventListener('click', () => {
+        activeCategory = 'ALL';
+        searchQuery = '';
+        showcaseSearch.value = '';
+        renderShowcase();
+      });
+
+      fieldUrl.addEventListener('paste', () => setTimeout(() => handleUrlChangeAndAutoFetch(true), 20));
+      fieldUrl.addEventListener('input', () => { clearTimeout(fetchDebounceTimer); fetchDebounceTimer = setTimeout(() => handleUrlChangeAndAutoFetch(false), 320); });
+      btnRefetchNow.addEventListener('click', () => handleUrlChangeAndAutoFetch(true));
+      [fieldCategory, fieldPinned, fieldDisplayName, fieldQuote, fieldImageUrl].forEach((el) => {
+        el.addEventListener('input', renderAdminLivePreviewOnly);
+        el.addEventListener('change', renderAdminLivePreviewOnly);
+      });
+      btnClearForm.addEventListener('click', clearAdminForm);
+      btnCancelEdit.addEventListener('click', clearAdminForm);
+
+      adminForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient || !currentSession) {
+          showToast('กรุณาล็อกอิน Supabase Auth ก่อนบันทึก', 'error');
+          return;
+        }
+        const parsed = parseTwitterUrl(fieldUrl.value);
+        if (!parsed.valid) { showToast(parsed.message, 'error'); return; }
+        if (!fetchedDraftMeta || fetchedDraftMeta.tweetId !== parsed.tweetId) await handleUrlChangeAndAutoFetch(true);
+
+        const draft = buildCurrentDraftObject(parsed);
+        const editId = fieldEditId.value.trim();
+
+        const toRow = (item) => ({
+          id: item.id,
+          url: item.url,
+          username: item.username,
+          display_name: item.displayName,
+          avatar_url: item.avatarUrl || '',
+          tweet_id: item.tweetId,
+          category: item.category,
+          quote: item.quote,
+          images: item.images || [],
+          post_date: item.postDate,
+          avatar_theme: item.avatarTheme || 'pink',
+          likes: item.likes || 0,
+          reposts: item.reposts || 0,
+          pinned: Boolean(item.pinned),
+        });
+
+        if (editId) {
+          const idx = reviews.findIndex((r) => r.id === editId);
+          if (idx !== -1) {
+            const updated = { ...reviews[idx], ...draft, id: editId, images: draft.images.length > 0 ? draft.images : reviews[idx].images || [] };
+            const { error } = await supabaseClient.from('reviews').upsert(toRow(updated));
+            if (error) { showToast('บันทึก SQL ไม่สำเร็จ: ' + error.message, 'error'); return; }
+            reviews[idx] = updated;
+          }
+        } else {
+          const newReview = { id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...draft, avatarTheme: ['pink', 'blue', 'lavender', 'peach'][reviews.length % 4] };
+          const { error } = await supabaseClient.from('reviews').insert(toRow(newReview));
+          if (error) { showToast('เพิ่มข้อมูล SQL ไม่สำเร็จ: ' + error.message, 'error'); return; }
+          reviews.unshift(newReview);
+        }
+
+        saveReviewsToStorage();
+        renderAdminCardsGrid();
+        renderShowcase();
+        clearAdminForm();
+        showToast('บันทึกรีวิวลง SQL เรียบร้อยแล้ว');
+      });
+
+      adminCardsGrid.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-admin-action]');
+        if (!btn || !supabaseClient || !currentSession) return;
+        const action = btn.getAttribute('data-admin-action');
+        const id = btn.getAttribute('data-id');
+        const idx = reviews.findIndex((r) => r.id === id);
+        if (idx === -1) return;
+
+        if (action === 'pin') {
+          const nextPinned = !reviews[idx].pinned;
+          const { error } = await supabaseClient.from('reviews').update({ pinned: nextPinned }).eq('id', id);
+          if (error) { showToast('อัปเดตปักหมุดไม่สำเร็จ: ' + error.message, 'error'); return; }
+          reviews[idx].pinned = nextPinned;
+          saveReviewsToStorage();
+          renderAdminCardsGrid();
+          renderShowcase();
+        } else if (action === 'edit') {
+          const target = reviews[idx];
+          fieldEditId.value = target.id;
+          formHeading.textContent = 'แก้ไขข้อมูลรีวิว';
+          btnSubmitForm.textContent = 'บันทึกการแก้ไข';
+          btnCancelEdit.classList.remove('hidden');
+          fieldUrl.value = target.url || '';
+          fieldDisplayName.value = target.displayName || '';
+          fieldCategory.value = target.category || 'รีวิว thaiticketmajor';
+          fieldQuote.value = target.quote || '';
+          fieldImageUrl.value = target.images?.[0] || '';
+          fieldPinned.checked = Boolean(target.pinned);
+          fetchedDraftMeta = { tweetId: target.tweetId, ...target };
+          renderAdminLivePreviewOnly();
+          sectionAdmin.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (action === 'delete') {
+          const { error } = await supabaseClient.from('reviews').delete().eq('id', id);
+          if (error) { showToast('ลบข้อมูลไม่สำเร็จ: ' + error.message, 'error'); return; }
+          reviews.splice(idx, 1);
+          saveReviewsToStorage();
+          renderAdminCardsGrid();
+          renderShowcase();
+          if (fieldEditId.value === id) clearAdminForm();
+          showToast('ลบโพสรีวิวออกจาก SQL แล้ว');
+        }
+      });
+
+      btnResetDemo.addEventListener('click', () => {
+        reviews = DEMO_REVIEWS.map((item) => ({ ...item }));
+        saveReviewsToStorage();
+        clearAdminForm();
+        renderAdminCardsGrid();
+        renderShowcase();
+        showToast('รีเซ็ตข้อมูลเดโม่ในเครื่องเรียบร้อยแล้ว');
+      });
+
+      initSupabaseSession();
+      renderShowcase();
+      clearAdminForm();
+      renderAdminCardsGrid();
+    })();
+  </script>
+</body>
+</html>
