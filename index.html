@@ -526,6 +526,13 @@
       const adminTotalCount = document.getElementById('admin-total-count');
       const adminCardsGrid = document.getElementById('admin-cards-grid');
 
+      function createReviewId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return `rev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
       function updateAuthBadge() {
         if (currentSession && currentSession.user) {
           authUserBadge.textContent = `ล็อกอินแล้ว: ${currentSession.user.email}`;
@@ -988,20 +995,42 @@
         if (editId) {
           const idx = reviews.findIndex((r) => r.id === editId);
           if (idx !== -1) {
-            const updated = { ...reviews[idx], ...draft, id: editId, images: draft.images.length > 0 ? draft.images : reviews[idx].images || [] };
-            const { error } = await supabaseClient.from('reviews').upsert(toRow(updated));
-            if (error) { showToast('บันทึกไม่สำเร็จ: ' + error.message, 'error'); return; }
+            const updated = {
+              ...reviews[idx],
+              ...draft,
+              id: editId,
+              images: draft.images.length > 0 ? draft.images : reviews[idx].images || [],
+            };
+            const { error } = await supabaseClient
+              .from('reviews')
+              .upsert(toRow(updated), { onConflict: 'id' });
+            if (error) {
+              showToast(`บันทึกไม่สำเร็จ (${error.code || ''}): ${error.message}`, 'error');
+              return;
+            }
             reviews[idx] = updated;
           }
         } else {
-          const newReview = { id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...draft, avatarTheme: ['pink', 'blue', 'lavender', 'peach'][reviews.length % 4] };
-          const { error } = await supabaseClient.from('reviews').insert(toRow(newReview));
-          if (error) { showToast('เพิ่มข้อมูลไม่สำเร็จ: ' + error.message, 'error'); return; }
+          let newId = createReviewId();
+          while (reviews.some((r) => r.id === newId)) {
+            newId = createReviewId();
+          }
+          const newReview = {
+            id: newId,
+            ...draft,
+            avatarTheme: ['pink', 'blue', 'lavender', 'peach'][reviews.length % 4],
+          };
+          const { error } = await supabaseClient
+            .from('reviews')
+            .upsert(toRow(newReview), { onConflict: 'id' });
+          if (error) {
+            showToast(`เพิ่มข้อมูลไม่สำเร็จ (${error.code || ''}): ${error.message}`, 'error');
+            return;
+          }
           reviews.unshift(newReview);
         }
 
-        renderAdminCardsGrid();
-        renderShowcase();
+        await fetchReviewsFromSupabase();
         clearAdminForm();
         showToast('บันทึกรีวิวเรียบร้อยแล้ว');
       });
