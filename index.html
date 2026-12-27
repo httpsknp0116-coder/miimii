@@ -205,7 +205,6 @@
 
       <!-- ตั้งค่าหมวดหมู่ / รูปโลโก้ / เปลี่ยนรหัสผ่าน -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-        <!-- เพิ่ม/ลบหมวดหมู่ -->
         <div class="bg-white rounded-3xl border border-pastelPink shadow-cute p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-ink">🏷️ จัดการหมวดหมู่</h3>
           <form id="category-add-form" class="flex gap-2">
@@ -215,7 +214,6 @@
           <div id="admin-category-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
         </div>
 
-        <!-- เปลี่ยนรูปโลโก้ -->
         <div class="bg-white rounded-3xl border border-pastelBlue shadow-cute p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-ink">🖼️ เปลี่ยนรูปโลโก้ร้าน</h3>
           <form id="logo-form" class="space-y-2.5">
@@ -227,7 +225,6 @@
           </form>
         </div>
 
-        <!-- เปลี่ยนรหัสผ่านแอดมิน -->
         <div class="bg-white rounded-3xl border border-pastelLavender shadow-cute p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-ink">🔑 เปลี่ยนรหัสผ่านแอดมิน</h3>
           <form id="password-change-form" class="space-y-2.5">
@@ -255,10 +252,10 @@
               <p id="url-parse-feedback" class="mt-1.5 text-xs text-mutedInk">วางลิงก์แล้วระบบจะดึงชื่อ รูปโปรไฟล์ ข้อความ และรูปภาพในโพสให้ทันที</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+            <div class="space-y-3">
               <div>
-                <label for="field-category" class="block text-xs sm:text-sm font-bold text-ink mb-1.5">2. เลือกหมวดหมู่รีวิว</label>
-                <select id="field-category" class="w-full rounded-2xl border border-pastelLavenderDeep/55 bg-cream focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep transition"></select>
+                <span class="block text-xs sm:text-sm font-bold text-ink mb-1.5">2. เลือกหมวดหมู่รีวิว (เลือกได้มากกว่า 1 หมวด)</span>
+                <div id="field-categories-group" class="flex flex-wrap gap-2 rounded-2xl border border-pastelLavenderDeep/55 bg-cream p-3"></div>
               </div>
 
               <label class="inline-flex items-center justify-center gap-2 cursor-pointer select-none bg-cream hover:bg-pastelLavender/35 px-3.5 py-2.5 rounded-2xl border border-pastelLavender transition">
@@ -395,7 +392,7 @@
       const fieldUrl = document.getElementById('field-url');
       const urlParseFeedback = document.getElementById('url-parse-feedback');
       const fieldDisplayName = document.getElementById('field-display-name');
-      const fieldCategory = document.getElementById('field-category');
+      const fieldCategoriesGroup = document.getElementById('field-categories-group');
       const fieldQuote = document.getElementById('field-quote');
       const fieldImageUrl = document.getElementById('field-image-url');
       const fieldPinned = document.getElementById('field-pinned');
@@ -415,6 +412,32 @@
       function createReviewId() {
         if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
         return `rev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
+      function normalizeReviewCategories(row) {
+        if (Array.isArray(row.categories) && row.categories.length > 0) {
+          return [...new Set(row.categories.filter(Boolean))];
+        }
+        if (row.category) return [row.category];
+        return [categories[0] || 'รีวิวจากลูกค้า'];
+      }
+
+      function getSelectedFormCategories() {
+        const chosen = [...fieldCategoriesGroup.querySelectorAll('.cat-checkbox:checked')].map((el) => el.value);
+        return chosen.length > 0 ? [...new Set(chosen)] : [categories[0] || 'รีวิวจากลูกค้า'];
+      }
+
+      function renderCategoryCheckboxes(selectedList = []) {
+        const selectedSet = new Set(selectedList);
+        fieldCategoriesGroup.innerHTML = categories.map((cat) => {
+          const checked = selectedSet.has(cat) ? 'checked' : '';
+          return `
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-pastelLavender/70 text-xs font-semibold text-ink cursor-pointer select-none">
+              <input type="checkbox" value="${escapeHtml(cat)}" ${checked} class="cat-checkbox w-3.5 h-3.5 accent-pink-400 cursor-pointer" />
+              <span>${escapeHtml(cat)}</span>
+            </label>
+          `;
+        }).join('');
       }
 
       function showToast(message, type = 'success') {
@@ -455,11 +478,8 @@
         });
         categoryTabs.innerHTML = [...staticPills, ...catPills].join('');
 
-        const prevSelected = fieldCategory.value;
-        fieldCategory.innerHTML = categories.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
-        if (prevSelected && categories.includes(prevSelected)) {
-          fieldCategory.value = prevSelected;
-        }
+        const currentSelected = getSelectedFormCategories();
+        renderCategoryCheckboxes(currentSelected.length > 0 ? currentSelected : [categories[0] || 'รีวิวจากลูกค้า']);
 
         adminCategoryList.innerHTML = categories.map((cat) => `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-pastelPink/50 text-ink border border-pastelPinkDeep/35">
@@ -490,22 +510,26 @@
         if (!supabaseClient) return;
         const { data, error } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
         if (!error && Array.isArray(data)) {
-          reviews = data.map((row) => ({
-            id: row.id,
-            url: row.url,
-            username: row.username,
-            displayName: row.display_name || `@${row.username}`,
-            avatarUrl: row.avatar_url || '',
-            tweetId: row.tweet_id || '',
-            category: row.category || categories[0] || 'รีวิวจากลูกค้า',
-            quote: row.quote || '',
-            images: Array.isArray(row.images) ? row.images : [],
-            postDate: row.post_date || 'โพสจาก X',
-            avatarTheme: row.avatar_theme || 'pink',
-            likes: row.likes ?? 0,
-            reposts: row.reposts ?? 0,
-            pinned: Boolean(row.pinned),
-          }));
+          reviews = data.map((row) => {
+            const cats = normalizeReviewCategories(row);
+            return {
+              id: row.id,
+              url: row.url,
+              username: row.username,
+              displayName: row.display_name || `@${row.username}`,
+              avatarUrl: row.avatar_url || '',
+              tweetId: row.tweet_id || '',
+              categories: cats,
+              category: cats[0],
+              quote: row.quote || '',
+              images: Array.isArray(row.images) ? row.images : [],
+              postDate: row.post_date || 'โพสจาก X',
+              avatarTheme: row.avatar_theme || 'pink',
+              likes: row.likes ?? 0,
+              reposts: row.reposts ?? 0,
+              pinned: Boolean(row.pinned),
+            };
+          });
           renderShowcase();
           renderAdminCardsGrid();
         }
@@ -578,7 +602,10 @@
         const { showAdminControls = false, isLiveDraft = false, embedMode = false } = options;
         const safeName = escapeHtml(item.displayName || `@${item.username}`);
         const safeHandle = escapeHtml(item.username || 'customer');
-        const safeCategory = escapeHtml(item.category || categories[0] || 'รีวิวจากลูกค้า');
+        const itemCats = normalizeReviewCategories(item);
+        const badgesHtml = itemCats
+          .map((cat) => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelPink/65 text-ink border border-pastelPinkDeep/35">${escapeHtml(cat)}</span>`)
+          .join('');
         const safeQuote = item.quote ? escapeHtml(item.quote).replace(/(#[^\s#<]+)/g, '<span class="font-semibold text-[#6b7fd7]">$1</span>') : `<span class="text-mutedInk">รีวิวจากโพสของ @${safeHandle} บน X</span>`;
         const safeDate = escapeHtml(item.postDate || 'โพสจาก X');
         const safeUrl = escapeHtml(item.url || '#');
@@ -592,7 +619,7 @@
                 <h4 class="text-sm font-bold text-ink truncate">${safeName}</h4>
                 <p class="text-xs text-mutedInk truncate">@${safeHandle}</p>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelPink/65 text-ink border border-pastelPinkDeep/35 shrink-0">${safeCategory}</span>
+              <div class="flex flex-wrap justify-end gap-1 max-w-[60%]">${badgesHtml}</div>
             </div>
             ${isLiveDraft ? `<span class="self-start px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelBlue text-ink">พรีวิวที่จะแสดงหน้าบ้าน</span>` : ''}
             ${item.pinned ? `<span class="self-start px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastelLavender text-ink">★ ปักหมุดแนะนำ</span>` : ''}
@@ -622,10 +649,11 @@
         const keyword = searchQuery.trim().toLowerCase();
         const filtered = reviews
           .filter((item) => {
+            const itemCats = normalizeReviewCategories(item);
             if (activeCategory === 'PINNED' && !item.pinned) return false;
-            if (activeCategory !== 'ALL' && activeCategory !== 'PINNED' && item.category !== activeCategory) return false;
+            if (activeCategory !== 'ALL' && activeCategory !== 'PINNED' && !itemCats.includes(activeCategory)) return false;
             if (!keyword) return true;
-            return [item.displayName, item.username, item.quote, item.category].filter(Boolean).join(' ').toLowerCase().includes(keyword);
+            return [item.displayName, item.username, item.quote, ...itemCats].filter(Boolean).join(' ').toLowerCase().includes(keyword);
           })
           .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
@@ -647,6 +675,7 @@
       }
 
       function buildCurrentDraftObject(parsed) {
+        const selectedCats = getSelectedFormCategories();
         return {
           id: 'draft-preview',
           url: parsed.canonicalUrl,
@@ -654,7 +683,8 @@
           tweetId: parsed.tweetId,
           displayName: fieldDisplayName.value.trim() || fetchedDraftMeta?.displayName || `@${parsed.username}`,
           avatarUrl: fetchedDraftMeta?.avatarUrl || '',
-          category: fieldCategory.value,
+          categories: selectedCats,
+          category: selectedCats[0],
           quote: fieldQuote.value.trim() || fetchedDraftMeta?.quote || '',
           images: fieldImageUrl.value.trim() ? [fieldImageUrl.value.trim()] : (fetchedDraftMeta?.images || []),
           postDate: fetchedDraftMeta?.postDate || 'โพสจาก X',
@@ -736,7 +766,7 @@
         btnSubmitForm.textContent = '♡ บันทึกรีวิวขึ้นหน้าเว็บเลย';
         btnCancelEdit.classList.add('hidden');
         adminForm.reset();
-        renderCategoryUI();
+        renderCategoryCheckboxes([categories[0] || 'รีวิวจากลูกค้า']);
         renderAdminLivePreviewOnly();
       }
 
@@ -858,7 +888,7 @@
       fieldUrl.addEventListener('paste', () => setTimeout(() => handleUrlChangeAndAutoFetch(true), 20));
       fieldUrl.addEventListener('input', () => { clearTimeout(fetchDebounceTimer); fetchDebounceTimer = setTimeout(() => handleUrlChangeAndAutoFetch(false), 320); });
       btnRefetchNow.addEventListener('click', () => handleUrlChangeAndAutoFetch(true));
-      [fieldCategory, fieldPinned, fieldDisplayName, fieldQuote, fieldImageUrl].forEach((el) => {
+      [fieldCategoriesGroup, fieldPinned, fieldDisplayName, fieldQuote, fieldImageUrl].forEach((el) => {
         el.addEventListener('input', renderAdminLivePreviewOnly);
         el.addEventListener('change', renderAdminLivePreviewOnly);
       });
@@ -883,7 +913,8 @@
           display_name: draft.displayName,
           avatar_url: draft.avatarUrl || '',
           tweet_id: draft.tweetId,
-          category: draft.category,
+          categories: draft.categories,
+          category: draft.categories[0],
           quote: draft.quote,
           images: draft.images || [],
           post_date: draft.postDate,
@@ -920,7 +951,7 @@
           btnCancelEdit.classList.remove('hidden');
           fieldUrl.value = target.url || '';
           fieldDisplayName.value = target.displayName || '';
-          fieldCategory.value = target.category || categories[0] || 'รีวิวจากลูกค้า';
+          renderCategoryCheckboxes(normalizeReviewCategories(target));
           fieldQuote.value = target.quote || '';
           fieldImageUrl.value = target.images?.[0] || '';
           fieldPinned.checked = Boolean(target.pinned);
