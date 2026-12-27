@@ -155,26 +155,6 @@
 
       <form id="admin-login-form" class="space-y-3">
         <div>
-          <label for="auth-supabase-url" class="block text-xs font-bold text-ink mb-1">Supabase Project URL</label>
-          <input
-            type="url"
-            id="auth-supabase-url"
-            required
-            placeholder="https://rfkgrmezolxhzskghaim.supabase.co"
-            class="w-full rounded-2xl border border-pastelLavenderDeep/55 bg-cream focus:bg-white px-3.5 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelLavenderDeep"
-          />
-        </div>
-        <div>
-          <label for="auth-supabase-key" class="block text-xs font-bold text-ink mb-1">Supabase Anon Public Key</label>
-          <input
-            type="password"
-            id="auth-supabase-key"
-            required
-            placeholder="sb_publishable_cxxdi-UbogEqJ-NT4DsO_g_12KbggKi"
-            class="w-full rounded-2xl border border-pastelLavenderDeep/55 bg-cream focus:bg-white px-3.5 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelLavenderDeep"
-          />
-        </div>
-        <div>
           <label for="admin-email-input" class="block text-xs font-bold text-ink mb-1">อีเมลแอดมิน</label>
           <input
             type="email"
@@ -192,7 +172,7 @@
             id="admin-password-input"
             required
             autocomplete="current-password"
-            placeholder="กรอกรหัสผ่าน
+            placeholder="กรอกรหัสผ่าน"
             class="w-full rounded-2xl border-2 border-pastelBlueDeep/70 bg-cream focus:bg-white px-4 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pastelPinkDeep"
           />
         </div>
@@ -245,7 +225,7 @@
         <button
           type="button"
           id="nav-admin"
-          title="เข้าหลังบ้าน (Supabase Auth)"
+          title="เข้าหลังบ้าน "
           aria-label="เข้าหลังบ้าน"
           class="w-10 h-10 rounded-2xl bg-cream hover:bg-pastelLavender/70 text-ink border border-pastelLavenderDeep/50 flex items-center justify-center transition cursor-pointer shadow-sm"
         >
@@ -351,7 +331,7 @@
               ยังไม่ได้ล็อกอิน
             </span>
           </div>
-          <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-ink">จัดการรีวิว & ฐานข้อมูล SQL (Supabase Auth)</h2>
+          <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-ink">จัดการรีวิว </h2>
           <p class="text-xs sm:text-sm text-mutedInk leading-relaxed">
             วางลิงก์โพส X/Twitter เพื่อดึงข้อความ + รูปภาพอัตโนมัติ และบันทึกเข้าตาราง `reviews` ด้วยสิทธิ์บัญชีที่ล็อกอิน
           </p>
@@ -370,7 +350,7 @@
             id="btn-reset-demo"
             class="px-3.5 sm:px-4 py-2.5 rounded-2xl bg-pastelLavender/75 hover:bg-pastelLavender text-ink font-bold text-xs sm:text-sm border border-pastelLavenderDeep/50 transition cursor-pointer text-center whitespace-nowrap"
           >
-            ↻ รีเซ็ตเดโม่
+          
           </button>
           <button
             type="button"
@@ -476,7 +456,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pastelLavender/70 pb-3.5">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-ink">รายการโพสรีวิวทั้งหมดในคลัง (ปักหมุด / แก้ไข / ลบ)</h3>
-            <p class="text-xs text-mutedInk">ทุกการ์ดจะซิงก์กับตาราง `reviews` เมื่อล็อกอิน Supabase Auth</p>
+            <p class="text-xs text-mutedInk"></p>
           </div>
           <span id="admin-total-count" class="px-3.5 py-1 rounded-full text-xs font-bold bg-pastelBlue text-ink">0 โพส</span>
         </div>
@@ -499,7 +479,8 @@
       'use strict';
 
       const STORAGE_KEY = 'miimii_reviews_v1';
-      const SQL_CONFIG_KEY = 'miimii_sql_config_v1';
+      const SUPABASE_URL = 'https://rfkgrmezolxhzskghaim.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_cxxdi-UbogEqJ-NT4DsO_g_12KbggKi';
 
       let supabaseClient = null;
       let currentSession = null;
@@ -558,8 +539,6 @@
       const sectionAdmin = document.getElementById('section-admin');
       const adminLoginModal = document.getElementById('admin-login-modal');
       const adminLoginForm = document.getElementById('admin-login-form');
-      const authSupabaseUrl = document.getElementById('auth-supabase-url');
-      const authSupabaseKey = document.getElementById('auth-supabase-key');
       const adminEmailInput = document.getElementById('admin-email-input');
       const adminPasswordInput = document.getElementById('admin-password-input');
       const btnCloseLogin = document.getElementById('btn-close-login');
@@ -661,12 +640,8 @@
 
       async function initSupabaseSession() {
         try {
-          const saved = JSON.parse(localStorage.getItem(SQL_CONFIG_KEY) || 'null');
-          if (!saved || !saved.url || !saved.key || !window.supabase) return;
-
-          authSupabaseUrl.value = saved.url;
-          authSupabaseKey.value = saved.key;
-          supabaseClient = window.supabase.createClient(saved.url, saved.key);
+          if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
           const { data } = await supabaseClient.auth.getSession();
           currentSession = data?.session || null;
@@ -968,13 +943,11 @@
 
       adminLoginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const url = authSupabaseUrl.value.trim();
-        const key = authSupabaseKey.value.trim();
         const email = adminEmailInput.value.trim();
         const password = adminPasswordInput.value;
 
-        if (!window.supabase) {
-          showToast('ไม่พบ Supabase SDK', 'error');
+        if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+          showToast('ไม่พบ Supabase SDK หรือค่าการเชื่อมต่อ', 'error');
           return;
         }
 
@@ -982,12 +955,13 @@
         btnAuthSubmit.textContent = 'กำลังเข้าสู่ระบบ...';
 
         try {
-          supabaseClient = window.supabase.createClient(url, key);
+          if (!supabaseClient) {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
           const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
 
           currentSession = data.session;
-          localStorage.setItem(SQL_CONFIG_KEY, JSON.stringify({ url, key }));
           updateAuthBadge();
           adminLoginModal.classList.add('hidden');
           await fetchReviewsFromSupabase();
@@ -1050,7 +1024,7 @@
       adminForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!supabaseClient || !currentSession) {
-          showToast('กรุณาล็อกอิน Supabase Auth ก่อนบันทึก', 'error');
+          showToast('กรุณาล็อกอินก่อนบันทึก', 'error');
           return;
         }
         const parsed = parseTwitterUrl(fieldUrl.value);
@@ -1082,13 +1056,13 @@
           if (idx !== -1) {
             const updated = { ...reviews[idx], ...draft, id: editId, images: draft.images.length > 0 ? draft.images : reviews[idx].images || [] };
             const { error } = await supabaseClient.from('reviews').upsert(toRow(updated));
-            if (error) { showToast('บันทึก SQL ไม่สำเร็จ: ' + error.message, 'error'); return; }
+            if (error) { showToast('บันทึกไม่สำเร็จ: ' + error.message, 'error'); return; }
             reviews[idx] = updated;
           }
         } else {
           const newReview = { id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...draft, avatarTheme: ['pink', 'blue', 'lavender', 'peach'][reviews.length % 4] };
           const { error } = await supabaseClient.from('reviews').insert(toRow(newReview));
-          if (error) { showToast('เพิ่มข้อมูล SQL ไม่สำเร็จ: ' + error.message, 'error'); return; }
+          if (error) { showToast('เพิ่มข้อมูลไม่สำเร็จ: ' + error.message, 'error'); return; }
           reviews.unshift(newReview);
         }
 
@@ -1096,7 +1070,7 @@
         renderAdminCardsGrid();
         renderShowcase();
         clearAdminForm();
-        showToast('บันทึกรีวิวลง SQL เรียบร้อยแล้ว');
+        showToast('บันทึกรีวิวเรียบร้อยแล้ว');
       });
 
       adminCardsGrid.addEventListener('click', async (e) => {
